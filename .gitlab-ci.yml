@@ -1,0 +1,65 @@
+stages:
+  - unit_tests
+  - scan-dependecies
+  - deploy_app
+
+
+      
+unit_tests:
+  stage: unit_tests
+  image: python:3.7
+  before_script:
+    - export PYTHONPATH="$PYTHONPATH:$(pwd)/build"
+    - pip install pytest  # pytest still needs to be installed inside container
+  script:
+    - python -V
+    - pytest --maxfail=1 --disable-warnings -q
+  interruptible: true
+
+
+trivy-dependency-check:
+  stage: scan-dependecies
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  script:
+    - trivy fs --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed .
+  allow_failure: true
+  interruptible: true
+
+
+deploy_app:
+  stage: deploy_app
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh bash git
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$EC2_PEM_KEY" | base64 -d > ~/.ssh/ec2_key
+    - chmod 600 ~/.ssh/ec2_key
+    - ssh-keyscan -H 3.83.239.181 >> ~/.ssh/known_hosts
+  script:
+    - ssh -i ~/.ssh/ec2_key ubuntu@3.83.239.181 "
+        sudo apt update -y &&
+        sudo add-apt-repository -y ppa:deadsnakes/ppa &&
+        sudo apt install -y python3.7 python3.7-venv python3.7-distutils python3-pip python3.7-dev libpq-dev build-essential git &&
+        if [ -d ~/django-ecommerce ]; then
+          cd ~/django-ecommerce &&
+          git reset --hard &&
+          git clean -fd &&
+          git pull;
+        else
+          git clone https://gitlab.com/tasks3175531/git-ci-scenario.git ~/django-ecommerce;
+        fi &&
+        cd ~/django-ecommerce &&
+        python3.7 -m venv env &&
+        ./env/bin/pip install --upgrade pip setuptools==58 wheel &&
+        ./env/bin/pip install -r requirements.txt &&
+        ./env/bin/python manage.py makemigrations &&
+        ./env/bin/python manage.py migrate &&
+        ./env/bin/python manage.py collectstatic --noinput &&
+        nohup ./env/bin/python manage.py runserver 0.0.0.0:8000 &
+      "
+  interruptible: true
+  dependencies:
+    - unit_tests
