@@ -86,6 +86,7 @@ build-container-image:
   artifacts:
     paths:
       - image.tar
+    expire_in: 1 day
   interruptible: true
 
 
