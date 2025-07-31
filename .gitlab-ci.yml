@@ -7,13 +7,13 @@ stages:
   - push-container-image
 
 
-      
 unit_tests:
   stage: unit_tests
   image: python:3.7
   before_script:
     - export PYTHONPATH="$PYTHONPATH:$(pwd)/build"
-    - pip install pytest  # pytest still needs to be installed inside container
+    - pip install -r requirements.txt   # install Django & deps
+    - pip install pytest pytest-django  # pytest plugins
   script:
     - python -V
     - pytest --maxfail=1 --disable-warnings -q
