@@ -1,37 +1,31 @@
-# Use Python 3.7 as the base image
+# Base image
 FROM python:3.7-slim-bullseye
 
-# Set environment variables
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+# Environment variables for Python
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Create and set working directory
+# Working directory
 WORKDIR /app
 
-# Copy project files
+# Install dependencies first (for caching)
+COPY requirements.txt /app/
+RUN pip install --upgrade pip && \
+    pip install -r requirements.txt
+
+
+# Copy the rest of the project
 COPY . /app/
 
-# Create and activate virtual environment
-RUN python -m venv /env
-ENV PATH="/env/bin:$PATH"
-
-# Upgrade pip and install dependencies
-RUN /env/bin/pip install --upgrade pip setuptools==58 wheel
-RUN /env/bin/pip install -r /app/requirements.txt
-
-# Run migrations and collect static files
-RUN /env/bin/python manage.py makemigrations
-RUN /env/bin/python manage.py migrate
-RUN /env/bin/python manage.py collectstatic --noinput
-
-# Expose the port the app runs on
+# Expose Django default port
 EXPOSE 8000
 
-# Command to run the application
-CMD ["/env/bin/python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Run development server
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
+
+
+# To build the image, use:
+# docker build -t my-django-app .
+# To run the container, use:
+# docker run -p 8000:8000 my-django-app

@@ -54,7 +54,7 @@ deploy_app:
           git clone https://gitlab.com/tasks3175531/django-ecommerce.git ~/django-ecommerce &&
           cd ~/django-ecommerce &&
           python3.7 -m venv env &&
-          ./env/bin/pip install --upgrade pip setuptools==58 wheel;
+          ./env/bin/pip install --upgrade pip;
         fi &&
         cd ~/django-ecommerce &&
         ./env/bin/pip install -r requirements.txt &&
@@ -116,7 +116,7 @@ push-container-image:
   before_script:
     - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
   script:
-    - docker load -i image.tar  # Load previously saved image
+    - docker load -i image.tar
     - docker push $IMAGE_NAME:$IMAGE_TAG
   dependencies:
     - build-container-image
