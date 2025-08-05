@@ -62,6 +62,7 @@ deploy_app:
         ./env/bin/python manage.py migrate &&
         ./env/bin/python manage.py collectstatic --noinput &&
         nohup ./env/bin/python manage.py runserver 0.0.0.0:8000 &
+        exit
       "
   interruptible: true
   dependencies:
