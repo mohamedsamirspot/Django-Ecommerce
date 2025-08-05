@@ -51,10 +51,10 @@ deploy_app:
           git clean -fd &&
           git pull;
         else
-          git clone https://gitlab.com/tasks3175531/git-ci-scenario.git ~/django-ecommerce
-            cd ~/django-ecommerce &&
-            python3.7 -m venv env &&
-            ./env/bin/pip install --upgrade pip setuptools==58 wheel &&;
+          git clone https://gitlab.com/tasks3175531/git-ci-scenario.git ~/django-ecommerce &&
+          cd ~/django-ecommerce &&
+          python3.7 -m venv env &&
+          ./env/bin/pip install --upgrade pip setuptools==58 wheel;
         fi &&
         cd ~/django-ecommerce &&
         ./env/bin/pip install -r requirements.txt &&
